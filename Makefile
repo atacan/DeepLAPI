@@ -80,8 +80,8 @@ test-on-linux: ## Run swift tests inside a Docker container
 		$(DOCKER_IMAGE) \
 		swift test
 
-regenerate:
-	uvx --from git+https://github.com/atacan/swift-package-generator-based-on-openapi.git swift-bootstrapper .
+regenerate: ## Re-bootstrap the package from the original OpenAPI spec
+	uv run --directory /Users/atacan/Developer/Repositories/swift-package-generator-based-on-openapi swift-bootstrapper /Users/atacan/Developer/Repositories/DeepLAPI --name DeepLAPI
 
 generate: ## Generate Swift code from OpenAPI spec
 	@echo "$(YELLOW)Generating Swift code from OpenAPI specification...$(RESET)"
