@@ -1,0 +1,9 @@
+{
+  "_comment": "OpenAPI Overlay for DeepLAPI. For syntax, see: https://github.com/OAI/Overlay-Specification",
+  "overlay": "1.0.0",
+  "info": {
+    "title": "DeepLAPI API Overlay",
+    "version": "1.0.0"
+  },
+  "actions": []
+}
