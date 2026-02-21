@@ -5,5 +5,13 @@
     "title": "DeepLAPI API Overlay",
     "version": "1.0.0"
   },
-  "actions": []
+  "actions": [
+    {
+      "_comment": "GET /v3/style_rules 200 response is missing the required 'description' field (OpenAPI Response Object requirement)",
+      "target": "$.paths['/v3/style_rules'].get.responses['200']",
+      "update": {
+        "description": "A list of style rules."
+      }
+    }
+  ]
 }

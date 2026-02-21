@@ -2898,7 +2898,8 @@
                   }
                 }
               }
-            }
+            },
+            "description": "A list of style rules."
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -3152,6 +3153,1437 @@
         "schema": {
           "type": "string",
           "example": "501c3d93cc0c4f11ae2f60a226c2f0f0"
+        }
+      },
+      "Context": {
+        "description": "Additional context that can influence a translation but is not translated itself.\n\nCharacters included in the `context` parameter will not be counted toward billing.",
+        "example": "This is context.",
+        "schema": {
+          "description": "Additional context that can influence a translation but is not translated itself.\n\nCharacters included in the `context` parameter will not be counted toward billing.",
+          "type": "string",
+          "example": "This is context."
+        }
+      },
+      "CreateGlossaryParameters": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "source_lang",
+            "target_lang",
+            "entries",
+            "entries_format"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name to be associated with the glossary.",
+              "type": "string",
+              "example": "My Glossary"
+            },
+            "source_lang": {
+              "$ref": "#/components/schemas/GlossarySourceLanguage"
+            },
+            "target_lang": {
+              "$ref": "#/components/schemas/GlossaryTargetLanguage"
+            },
+            "entries": {
+              "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
+              "type": "string",
+              "example": "Hello\tGuten Tag"
+            },
+            "entries_format": {
+              "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://developers.deepl.com/api-reference/glossaries#formats) for details about each format.",
+              "type": "string",
+              "enum": [
+                "tsv",
+                "csv"
+              ],
+              "example": "tsv",
+              "default": "tsv"
+            }
+          }
+        }
+      },
+      "CreateMultilingualGlossaryParameters": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "dictionaries"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name to be associated with the glossary.",
+              "type": "string",
+              "example": "My Glossary"
+            },
+            "dictionaries": {
+              "description": "Dictionaries to populate the glossary with.",
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/GlossaryDictionary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad request. Please check error message and your parameters.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "BadRequestGlossaries": {
+        "description": "Bad request. Please check error message and your parameters.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "description": "Generic description of the error.",
+                  "type": "string"
+                },
+                "detail": {
+                  "description": "More specific description of the error.",
+                  "type": "string"
+                }
+              }
+            },
+            "example": {
+              "message": "Invalid glossary entries provided",
+              "detail": "Key with the index 1 (starting at position 13) duplicates key with the index 0 (starting at position 0)"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authorization failed. Please supply a valid `DeepL-Auth-Key` via the `Authorization` header.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Authorization failed. Please supply a valid `DeepL-Auth-Key` via the `Authorization` header.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "ForbiddenGlossaries": {
+        "description": "Forbidden. The access to the requested resource is denied, because of insufficient access rights.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The requested resource could not be found.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "NotFound404DocTransDownload": {
+        "description": "Trying to download a document using a non-existing document ID or the wrong document key will result in a 404 error. As stated above, documents can only be downloaded once before they are deleted from the server and their document ID is invalidated.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DocumentTranslationError"
+            },
+            "examples": {
+              "NotFound": {
+                "summary": "Not Found",
+                "value": {
+                  "message": "Document not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "The request size exceeds the limit.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "URITooLong": {
+        "description": "The request URL is too long. You can avoid this error by using a POST request instead of a GET request, and sending the parameters in the HTTP body.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "UnsupportedMediaTypeGlossaries": {
+        "description": "The requested entries format specified in the `Accept` header is not supported.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many requests. Please wait and resend your request.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "description": "Quota exceeded. The character limit has been reached.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "QuotaExceededGlossaries": {
+        "description": "Quota exceeded. The glossary creation limit has been reached.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "Internal error.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Resource currently unavailable. Try again later.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        }
+      },
+      "ServiceUnavailable503DocTransDownload": {
+        "description": "A 503 result will be returned if the user tries to download a translated document that is currently being processed and is not yet ready for download.\nPlease make sure to check that the document status is 'done' before trying to send a download request.",
+        "headers": {
+          "X-Trace-ID": {
+            "$ref": "#/components/headers/X-Trace-ID"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DocumentTranslationError"
+            },
+            "examples": {
+              "AlreadyDownloaded": {
+                "summary": "Already Downloaded",
+                "value": {
+                  "message": "Document already downloaded"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "auth_header": {
+        "type": "apiKey",
+        "description": "Authentication with `Authorization` header and `DeepL-Auth-Key` authentication scheme",
+        "name": "Authorization",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "ApiKeyId": {
+        "description": "API key ID. Consists of two valid GUIDs separated by a colon.",
+        "type": "string",
+        "example": "ca7d5694-96eb-4263-a9a4-7f7e4211529e:20c2abcf-4c3c-4cd6-8ae8-8bd2a7d4da38"
+      },
+      "ApiKeyLabel": {
+        "description": "API key label. The default value is `DeepL API Key`.",
+        "type": "string",
+        "example": "developer key prod"
+      },
+      "ApiKeyUsageCharacters": {
+        "description": "Restricts the number of total characters (across text translation, document translation, and text improvement) that can be consumed by an API key in a one-month usage period.\nSetting the limit to `0` means the API key will not be able to consume characters.\nSetting the limit to `null` disables the limit, effectively allowing unlimited usage.\n",
+        "type": "number",
+        "example": 5000
+      },
+      "ApiKeyUsageSpeechToTextMilliseconds": {
+        "description": "Restricts the number of milliseconds of speech-to-text that can be consumed by an API key in a one-month usage period.\nSetting the limit to `0` means the API key will not be able to consume speech-to-text milliseconds.\nSetting the limit to `null` disables the limit, effectively allowing unlimited usage.\n",
+        "type": "number",
+        "example": 3600000
+      },
+      "ApiKey": {
+        "description": "The API key.",
+        "type": "object",
+        "properties": {
+          "key_id": {
+            "$ref": "#/components/schemas/ApiKeyId"
+          },
+          "label": {
+            "$ref": "#/components/schemas/ApiKeyLabel"
+          },
+          "creation_time": {
+            "description": "Timestamp when the key was created (ISO 8601 format)",
+            "type": "string",
+            "example": "2025-07-08T08:15:29.362Z"
+          },
+          "deactivated_time": {
+            "description": "Timestamp when the key was deactivated (ISO 8601 format). The default value is `null`.",
+            "type": "string",
+            "example": "2025-07-09T08:15:29.362Z"
+          },
+          "is_deactivated": {
+            "description": "Flag indicating whether the API key is deactivated. The default value is `false`.",
+            "type": "boolean",
+            "example": true
+          },
+          "usage_limits": {
+            "description": "Usage limits for the API key.",
+            "type": "object",
+            "properties": {
+              "characters": {
+                "$ref": "#/components/schemas/ApiKeyUsageCharacters"
+              },
+              "speech_to_text_milliseconds": {
+                "$ref": "#/components/schemas/ApiKeyUsageSpeechToTextMilliseconds"
+              }
+            }
+          }
+        }
+      },
+      "Context": {
+        "description": "The `context` parameter makes it possible to include additional context that can influence a translation but is not translated itself. \nThis additional context can potentially improve translation quality when translating short, low-context source texts such \nas product names on an e-commerce website, article headlines on a news website, or UI elements.\n\n\nFor example...\n  - When translating a product name, you might pass the product description as context. \n  - When translating a news article headline, you might pass the first few sentences or a summary of the article as context.\n\n\nFor best results, we recommend sending a few complete sentences of context in the same language as the source text. \nThere is no size limit for the `context` parameter itself, but the request body size limit of 128 KiB still applies to \nall text translation requests. \n\n\nIf you send a request with multiple `text` parameters, the `context` parameter will be applied to each one. \n\n\nCharacters included in the `context` parameter will not be counted toward billing (i.e. there is no additional \ncost for using the `context` parameter, and only characters sent in the text parameter(s) will be counted toward \nbilling for text translation even when the `context` parameter is included in a request).",
+        "type": "string"
+      },
+      "CreateMultilingualGlossaryParameters": {
+        "type": "object",
+        "required": [
+          "name",
+          "dictionaries"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name to be associated with the glossary.",
+            "type": "string",
+            "example": "My Glossary"
+          },
+          "dictionaries": {
+            "description": "Dictionaries to populate the glossary with.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryDictionary"
+            }
+          }
+        }
+      },
+      "CreateGlossaryParameters": {
+        "type": "object",
+        "required": [
+          "name",
+          "source_lang",
+          "target_lang",
+          "entries",
+          "entries_format"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name to be associated with the glossary.",
+            "type": "string",
+            "example": "My Glossary"
+          },
+          "source_lang": {
+            "$ref": "#/components/schemas/GlossarySourceLanguage"
+          },
+          "target_lang": {
+            "$ref": "#/components/schemas/GlossaryTargetLanguage"
+          },
+          "entries": {
+            "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
+            "type": "string",
+            "example": "Hello\tGuten Tag"
+          },
+          "entries_format": {
+            "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://www.deepl.com/docs-api/glossaries/formats) for details about each format.",
+            "type": "string",
+            "enum": [
+              "tsv",
+              "csv"
+            ],
+            "example": "tsv",
+            "default": "tsv"
+          }
+        }
+      },
+      "DocumentTranslationError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "detailed error message"
+          }
+        }
+      },
+      "DocumentKey": {
+        "type": "object",
+        "required": [
+          "document_key"
+        ],
+        "properties": {
+          "document_key": {
+            "description": "The document encryption key that was sent to the client when the document was uploaded to the API.",
+            "type": "string",
+            "example": "0CB0054F1C132C1625B392EADDA41CB754A742822F6877173029A6C487E7F60A"
+          }
+        }
+      },
+      "Formality": {
+        "description": "Sets whether the translated text should lean towards formal or informal language.\nThis feature currently only works for target languages\n`DE` (German),\n`FR` (French),\n`IT` (Italian),\n`ES` (Spanish),\n`ES-419` (Latin American Spanish),\n`NL` (Dutch),\n`PL` (Polish),\n`PT-BR` and `PT-PT` (Portuguese),\n`JA` (Japanese),\nand `RU` (Russian).\nLearn more about the plain/polite feature for Japanese [here](https://support.deepl.com/hc/en-us/articles/6306700061852-About-the-plain-polite-feature-in-Japanese).\nSetting this parameter with a target language that does not support formality will fail,\nunless one of the `prefer_...` options are used.\nPossible options are:\n  * `default` (default)\n  * `more` - for a more formal language\n  * `less` - for a more informal language\n  * `prefer_more` - for a more formal language if available, otherwise fallback to default formality\n  * `prefer_less` - for a more informal language if available, otherwise fallback to default formality",
+        "type": "string",
+        "enum": [
+          "default",
+          "more",
+          "less",
+          "prefer_more",
+          "prefer_less"
+        ],
+        "default": "default"
+      },
+      "GlossaryDictionary": {
+        "type": "object",
+        "description": "A dictionary contained in a multilingual glossary. Each dictionary contains the mapping of source terms to target language terms.",
+        "properties": {
+          "source_lang": {
+            "$ref": "#/components/schemas/GlossarySourceLanguage"
+          },
+          "target_lang": {
+            "$ref": "#/components/schemas/GlossaryTargetLanguage"
+          },
+          "entries": {
+            "$ref": "#/components/schemas/GlossaryEntries"
+          },
+          "entries_format": {
+            "$ref": "#/components/schemas/GlossaryEntriesFormat"
+          }
+        }
+      },
+      "GlossaryEntries": {
+        "type": "string",
+        "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
+        "example": "Hello\tGuten Tag"
+      },
+      "GlossaryEntriesFormat": {
+        "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://www.deepl.com/docs-api/glossaries/formats) for details about each format.",
+        "type": "string",
+        "enum": [
+          "tsv",
+          "csv"
+        ],
+        "example": "tsv",
+        "default": "tsv"
+      },
+      "GlossaryEntryCount": {
+        "description": "The number of entries in the glossary.",
+        "type": "integer"
+      },
+      "GlossaryId": {
+        "type": "string",
+        "description": "A unique ID assigned to a glossary.",
+        "example": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"
+      },
+      "GlossaryName": {
+        "description": "Name associated with the glossary.",
+        "type": "string"
+      },
+      "GlossarySourceLanguage": {
+        "type": "string",
+        "description": "The language in which the source texts in the glossary are specified.",
+        "enum": [
+          "ar",
+          "bg",
+          "cs",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "et",
+          "fi",
+          "fr",
+          "he",
+          "hu",
+          "id",
+          "it",
+          "ja",
+          "ko",
+          "lt",
+          "lv",
+          "nb",
+          "nl",
+          "pl",
+          "pt",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "sv",
+          "th",
+          "tr",
+          "uk",
+          "vi",
+          "zh"
+        ],
+        "example": "en"
+      },
+      "GlossaryTargetLanguage": {
+        "type": "string",
+        "description": "The language in which the target texts in the glossary are specified.",
+        "enum": [
+          "ar",
+          "bg",
+          "cs",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "et",
+          "fi",
+          "fr",
+          "he",
+          "hu",
+          "id",
+          "it",
+          "ja",
+          "ko",
+          "lt",
+          "lv",
+          "nb",
+          "nl",
+          "pl",
+          "pt",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "sv",
+          "th",
+          "tr",
+          "uk",
+          "vi",
+          "zh"
+        ],
+        "example": "de"
+      },
+      "ModelType": {
+        "type": "string",
+        "description": "Specifies which DeepL model should be used for translation.\n\nPossible values are:\n* `latency_optimized` (default) - uses lower latency “classic” translation models, which support all language pairs;\n  default value\n* `quality_optimized` - uses higher latency, improved quality “next-gen” translation models, which support only a\n  subset of language pairs; if a language pair that is not supported by next-gen models is included in the\n  request, it will fail. Consider using prefer_quality_optimized instead.\n* `prefer_quality_optimized` - prioritizes use of higher latency, improved quality “next-gen” translation models,\n  which support only a subset of DeepL languages; if a request includes a language pair not supported by\n  next-gen models, the request will fall back to latency_optimized classic models.",
+        "enum": [
+          "quality_optimized",
+          "prefer_quality_optimized",
+          "latency_optimized"
+        ]
+      },
+      "MonolingualGlossary": {
+        "type": "object",
+        "properties": {
+          "glossary_id": {
+            "$ref": "#/components/schemas/GlossaryId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/GlossaryName"
+          },
+          "ready": {
+            "description": "Indicates if the newly created glossary can already be used in `translate` requests.\nIf the created glossary is not yet ready, you have to wait and check the `ready` status\nof the glossary before using it in a `translate` request.",
+            "type": "boolean"
+          },
+          "source_lang": {
+            "$ref": "#/components/schemas/GlossarySourceLanguage"
+          },
+          "target_lang": {
+            "$ref": "#/components/schemas/GlossaryTargetLanguage"
+          },
+          "creation_time": {
+            "description": "The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`).",
+            "type": "string",
+            "format": "date-time"
+          },
+          "entry_count": {
+            "$ref": "#/components/schemas/GlossaryEntryCount"
+          }
+        },
+        "example": {
+          "glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7",
+          "ready": true,
+          "name": "My Glossary",
+          "source_lang": "en",
+          "target_lang": "de",
+          "creation_time": "2021-08-03T14:16:18.329Z",
+          "entry_count": 1
+        }
+      },
+      "MultilingualGlossary": {
+        "type": "object",
+        "properties": {
+          "glossary_id": {
+            "$ref": "#/components/schemas/GlossaryId"
+          },
+          "name": {
+            "$ref": "#/components/schemas/GlossaryName"
+          },
+          "dictionaries": {
+            "description": "List of dictionaries contained in this glossary.\nEach dictionary contains a source and target language, as well as pairs of source and target entries.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryDictionary"
+            }
+          },
+          "creation_time": {
+            "description": "The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`).",
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7",
+          "name": "My Glossary",
+          "dictionaries": [
+            {
+              "source_lang": "en",
+              "target_lang": "de",
+              "entry_count": 1
+            }
+          ],
+          "creation_time": "2021-08-03T14:16:18.329Z"
+        }
+      },
+      "MultilingualGlossaryEntries": {
+        "type": "object",
+        "properties": {
+          "source_lang": {
+            "$ref": "#/components/schemas/GlossarySourceLanguage"
+          },
+          "target_lang": {
+            "$ref": "#/components/schemas/GlossaryTargetLanguage"
+          },
+          "entries": {
+            "$ref": "#/components/schemas/GlossaryEntries"
+          },
+          "entries_format": {
+            "$ref": "#/components/schemas/GlossaryEntriesFormat"
+          }
+        }
+      },
+      "MultilingualGlossaryEntriesResponse": {
+        "type": "object",
+        "properties": {
+          "dictionaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MultilingualGlossaryEntriesInformation"
+            }
+          }
+        }
+      },
+      "MultilingualGlossaryEntriesInformation": {
+        "type": "object",
+        "properties": {
+          "source_lang": {
+            "$ref": "#/components/schemas/GlossarySourceLanguage"
+          },
+          "target_lang": {
+            "$ref": "#/components/schemas/GlossaryTargetLanguage"
+          },
+          "entry_count": {
+            "$ref": "#/components/schemas/GlossaryEntryCount"
+          }
+        }
+      },
+      "OutlineDetectionOption": {
+        "description": "The automatic detection of the XML structure won't yield best results in all XML files. You can disable this automatic mechanism altogether by setting the `outline_detection` parameter to `false` and selecting the tags that should be considered structure tags. This will split sentences using the `splitting_tags` parameter.\n\n\nIn the example below, we achieve the same results as the automatic engine by disabling automatic detection with `outline_detection=0` and setting the parameters manually to `tag_handling=xml`, `split_sentences=nonewlines`,  and `splitting_tags=par,title`.\n * Example request:\n   ```\n   <document>\n     <meta>\n       <title>A document's title</title>\n     </meta>\n     <content>\n       <par>This is the first sentence. Followed by a second one.</par>\n       <par>This is the third sentence.</par>\n     </content>\n   </document>\n   ```\n * Example response:\n   ```\n   <document>\n     <meta>\n       <title>Der Titel eines Dokuments</title>\n     </meta>\n     <content>\n       <par>Das ist der erste Satz. Gefolgt von einem zweiten.</par>\n       <par>Dies ist der dritte Satz.</par>\n     </content>\n   </document>\n   ```\nWhile this approach is slightly more complicated, it allows for greater control over the structure of the translation output.\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
+        "type": "boolean",
+        "default": true
+      },
+      "OutlineDetectionOptionStr": {
+        "description": "The automatic detection of the XML structure won't yield best results in all XML files. You can disable this automatic mechanism altogether by setting the `outline_detection` parameter to `0` and selecting the tags that should be considered structure tags. This will split sentences using the `splitting_tags` parameter.\n\n\nIn the example below, we achieve the same results as the automatic engine by disabling automatic detection with `outline_detection=0` and setting the parameters manually to `tag_handling=xml`, `split_sentences=nonewlines`,  and `splitting_tags=par,title`.\n * Example request:\n   ```\n   <document>\n     <meta>\n       <title>A document's title</title>\n     </meta>\n     <content>\n       <par>This is the first sentence. Followed by a second one.</par>\n       <par>This is the third sentence.</par>\n     </content>\n   </document>\n   ```\n * Example response:\n   ```\n   <document>\n     <meta>\n       <title>Der Titel eines Dokuments</title>\n     </meta>\n     <content>\n       <par>Das ist der erste Satz. Gefolgt von einem zweiten.</par>\n       <par>Dies ist der dritte Satz.</par>\n     </content>\n   </document>\n   ```\nWhile this approach is slightly more complicated, it allows for greater control over the structure of the translation output.",
+        "type": "string",
+        "enum": [
+          "0"
+        ]
+      },
+      "PatchMultilingualGlossaryParameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/GlossaryId"
+          },
+          "dictionaries": {
+            "description": "Dictionaries to edit the glossary with. Currently only supports 0 or 1 dictionaries in the array.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GlossaryDictionary"
+            }
+          }
+        }
+      },
+      "PreserveFormattingOption": {
+        "description": "Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects.\n\nThe formatting aspects affected by this setting include:\n * Punctuation at the beginning and end of the sentence\n * Upper/lower case at the beginning of the sentence\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
+        "type": "boolean",
+        "default": false
+      },
+      "PreserveFormattingOptionStr": {
+        "description": "Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects. Possible values are:\n * `0` (default)\n * `1`\n\nThe formatting aspects affected by this setting include:\n * Punctuation at the beginning and end of the sentence\n * Upper/lower case at the beginning of the sentence",
+        "type": "string",
+        "enum": [
+          "0",
+          "1"
+        ],
+        "default": "0"
+      },
+      "PutMultilingualGlossaryParameters": {
+        "$ref": "#/components/schemas/MultilingualGlossaryEntries"
+      },
+      "ShowBilledCharacters": {
+        "description": "When true, the response will include the billed_characters parameter, giving the \nnumber of characters from the request that will be counted by DeepL for billing purposes.\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
+        "type": "boolean"
+      },
+      "SplitSentencesOption": {
+        "description": "Sets whether the translation engine should first split the input into sentences. For text translations where \n`tag_handling` is not set to `html`, the default value is `1`, meaning the engine splits on punctuation and on newlines.\n\nFor text translations where `tag_handling=html`, the default value is `nonewlines`, meaning the engine splits on punctuation only, ignoring newlines.  \n\nThe use of `nonewlines` as the default value for text translations where `tag_handling=html` is new behavior that was implemented in November 2022, \nwhen HTML handling was moved out of beta. \n\nPossible values are: \n\n * `0` - no splitting at all, whole input is treated as one sentence\n * `1` (default when `tag_handling` is not set to `html`) - splits on punctuation and on newlines\n * `nonewlines` (default when `tag_handling=html`) - splits on punctuation only, ignoring newlines\n\nFor applications that send one sentence per text parameter, we recommend setting `split_sentences` to `0`, in order to prevent the engine from splitting the sentence unintentionally.\n\n\nPlease note that newlines will split sentences when `split_sentences=1`. We recommend cleaning files so they don't contain breaking sentences or setting the parameter `split_sentences` to `nonewlines`.",
+        "type": "string",
+        "enum": [
+          "0",
+          "1",
+          "nonewlines"
+        ],
+        "default": "1"
+      },
+      "SourceLanguage": {
+        "type": "string",
+        "description": "Language of the text to be translated. If this parameter is omitted, the API will attempt to detect the language of the text and translate it.\n\n**Note:** Some languages only work with `model_type` set to `quality_optimized`. See [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) for more details.",
+        "enum": [
+          "ACE",
+          "AF",
+          "AN",
+          "AR",
+          "AS",
+          "AY",
+          "AZ",
+          "BA",
+          "BE",
+          "BG",
+          "BHO",
+          "BN",
+          "BR",
+          "BS",
+          "CA",
+          "CEB",
+          "CKB",
+          "CS",
+          "CY",
+          "DA",
+          "DE",
+          "EL",
+          "EN",
+          "EO",
+          "ES",
+          "ET",
+          "EU",
+          "FA",
+          "FI",
+          "FR",
+          "GA",
+          "GL",
+          "GN",
+          "GOM",
+          "GU",
+          "HA",
+          "HE",
+          "HI",
+          "HR",
+          "HT",
+          "HU",
+          "HY",
+          "ID",
+          "IG",
+          "IS",
+          "IT",
+          "JA",
+          "JV",
+          "KA",
+          "KK",
+          "KMR",
+          "KO",
+          "KY",
+          "LA",
+          "LB",
+          "LMO",
+          "LN",
+          "LT",
+          "LV",
+          "MAI",
+          "MG",
+          "MI",
+          "MK",
+          "ML",
+          "MN",
+          "MR",
+          "MS",
+          "MT",
+          "MY",
+          "NB",
+          "NE",
+          "NL",
+          "OC",
+          "OM",
+          "PA",
+          "PAG",
+          "PAM",
+          "PL",
+          "PRS",
+          "PS",
+          "PT",
+          "QU",
+          "RO",
+          "RU",
+          "SA",
+          "SCN",
+          "SK",
+          "SL",
+          "SQ",
+          "SR",
+          "ST",
+          "SU",
+          "SV",
+          "SW",
+          "TA",
+          "TE",
+          "TG",
+          "TH",
+          "TK",
+          "TL",
+          "TN",
+          "TR",
+          "TS",
+          "TT",
+          "UK",
+          "UR",
+          "UZ",
+          "VI",
+          "WO",
+          "XH",
+          "YI",
+          "YUE",
+          "ZH",
+          "ZU"
+        ],
+        "example": "EN"
+      },
+      "TagHandlingOption": {
+        "description": "Sets which kind of tags should be handled. Options currently available:\n * `xml`: Enable XML tag handling; see [XML Handling](https://www.deepl.com/docs-api/xml).\n * `html`: Enable HTML tag handling; see [HTML Handling](https://www.deepl.com/docs-api/html).",
+        "type": "string",
+        "enum": [
+          "xml",
+          "html"
+        ]
+      },
+      "TagHandlingVersionOption": {
+        "description": "Sets which version of the tag handling algorithm should be used. Options currently available:\n * `v2`: Improved algorithm released in October 2025 (default as of December 2025).\n * `v1`: Traditional algorithm (default until December 2025).",
+        "type": "string",
+        "enum": [
+          "v1",
+          "v2"
+        ]
+      },
+      "UsageResponse": {
+        "type": "object",
+        "properties": {
+          "character_count": {
+            "description": "Characters translated so far in the current billing period.",
+            "type": "integer",
+            "format": "int64",
+            "example": 180118
+          },
+          "character_limit": {
+            "description": "Current maximum number of characters that can be translated per billing period. If cost control is set, the cost control limit will be returned in this field.",
+            "type": "integer",
+            "format": "int64",
+            "example": 1250000
+          },
+          "products": {
+            "type": "array",
+            "description": "Only present for API Pro users. Per-product usage details.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product_type": {
+                  "type": "string",
+                  "description": "The type of product (e.g., 'write', 'translate').",
+                  "example": "write"
+                },
+                "billing_unit": {
+                  "type": "string",
+                  "enum": [
+                    "characters",
+                    "milliseconds"
+                  ],
+                  "description": "The billing unit for this product type.",
+                  "example": "characters"
+                },
+                "api_key_unit_count": {
+                  "type": "integer",
+                  "description": "Units used for this product by this API key in the current period.",
+                  "example": 0
+                },
+                "account_unit_count": {
+                  "type": "integer",
+                  "description": "Total units used for this product by the account in the current period.",
+                  "example": 5643
+                },
+                "api_key_character_count": {
+                  "type": "integer",
+                  "description": "Characters used for this product by this API key in the current period.",
+                  "example": 0
+                },
+                "character_count": {
+                  "type": "integer",
+                  "description": "Total characters used for this product in the current period.",
+                  "example": 5643
+                }
+              }
+            }
+          },
+          "api_key_character_count": {
+            "type": "integer",
+            "description": "Only present for API Pro users. Total characters used by this API key in the current period.",
+            "example": 636
+          },
+          "api_key_character_limit": {
+            "type": "integer",
+            "description": "Only present for API Pro users. Character limit for this API key in the current period.",
+            "example": 1000000000000
+          },
+          "speech_to_text_milliseconds_count": {
+            "type": "integer",
+            "description": "Only present for API Pro users. Milliseconds of speech-to-text used in the current period.",
+            "example": 1800000
+          },
+          "speech_to_text_milliseconds_limit": {
+            "type": "integer",
+            "description": "Only present for API Pro users. Milliseconds of speech-to-text limit in the current period.",
+            "example": 36000000
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Only present for API Pro users. Start time of the current billing period (ISO 8601).",
+            "example": "2025-05-13T09:18:42Z"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Only present for API Pro users. End time of the current billing period (ISO 8601).",
+            "example": "2025-06-13T09:18:42Z"
+          }
+        }
+      },
+      "NonSplittingTagCommaSeparatedList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagCommaSeparatedList"
+          }
+        ],
+        "description": "Comma-separated list of XML tags which never split sentences.\n\n\nFor some XML files, finding tags with textual content and splitting sentences using those tags won't yield the best results. The following example shows the engine splitting sentences on `par` tags and proceeding to translate the parts separately, resulting in an incorrect translation:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, es sei eine gute Idee gewesen.</par><par> Durchführung einer internen Untersuchung.</par>\n```\n\n\nAs this can lead to bad translations, this type of structure should either be avoided, or the `non_splitting_tags` parameter should be set. The following example shows the same call, with the parameter set to `par`:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, dass sie</par><par> eine interne Untersuchung durchgeführt</par><par> habe</par><par>.</par>\n```\n\n\nThis time, the sentence is translated as a whole. The XML tags are now considered markup and copied into the translated sentence. As the translation of the words \"had been\" has moved to another position in the German sentence, the two par tags are duplicated (which is expected here)."
+      },
+      "NonSplittingTagList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagList"
+          }
+        ],
+        "description": "List of XML tags which never split sentences.\n\n\nFor some XML files, finding tags with textual content and splitting sentences using those tags won't yield the best results. The following example shows the engine splitting sentences on `par` tags and proceeding to translate the parts separately, resulting in an incorrect translation:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, es sei eine gute Idee gewesen.</par><par> Durchführung einer internen Untersuchung.</par>\n```\n\n\nAs this can lead to bad translations, this type of structure should either be avoided, or the `non_splitting_tags` parameter should be set. The following example shows the same call, with the parameter set to `par`:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, dass sie</par><par> eine interne Untersuchung durchgeführt</par><par> habe</par><par>.</par>\n```\n\n\nThis time, the sentence is translated as a whole. The XML tags are now considered markup and copied into the translated sentence. As the translation of the words \"had been\" has moved to another position in the German sentence, the two par tags are duplicated (which is expected here)."
+      },
+      "SplittingTagCommaSeparatedList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagCommaSeparatedList"
+          }
+        ],
+        "description": "Comma-separated list of XML tags which always cause splits.\n\n\nSee the example in the `outline_detection` parameter's description."
+      },
+      "SplittingTagList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagList"
+          }
+        ],
+        "description": "List of XML tags which always cause splits.\n\n\nSee the example in the `outline_detection` parameter's description."
+      },
+      "IgnoreTagCommaSeparatedList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagCommaSeparatedList"
+          }
+        ],
+        "description": "Comma-separated list of XML tags that indicate text not to be translated.\n\n\nUse this parameter to ensure that elements in the original text are not altered in the translation (e.g., trademarks, product names) and insert tags into your original text. In the following example, the `ignore_tags` parameter is set to `keep`:\n * Example request:\n   ```\n   Please open the page <keep>Settings</keep> to configure your system.\n   ```\n * Example response:\n   ```\n   Bitte öffnen Sie die Seite <keep>Settings</keep> um Ihr System zu konfigurieren.\n   ```"
+      },
+      "IgnoreTagList": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TagList"
+          }
+        ],
+        "description": "List of XML tags that indicate text not to be translated.\n\n\nUse this parameter to ensure that elements in the original text are not altered in the translation (e.g., trademarks, product names) and insert tags into your original text. In the following example, the `ignore_tags` parameter is set to `keep`:\n * Example request:\n   ```\n   Please open the page <keep>Settings</keep> to configure your system.\n   ```\n * Example response:\n   ```\n   Bitte öffnen Sie die Seite <keep>Settings</keep> um Ihr System zu konfigurieren.\n   ```"
+      },
+      "TagCommaSeparatedList": {
+        "description": "Comma-separated list of XML tags.",
+        "type": "string",
+        "example": "a,p,span"
+      },
+      "TagList": {
+        "description": "List of XML tags.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "a",
+          "p",
+          "span"
+        ]
+      },
+      "TargetLanguage": {
+        "type": "string",
+        "description": "The language into which the text should be translated.\n\n**Note:** Some languages only work with `model_type` set to `quality_optimized`. See [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) for more details.",
+        "enum": [
+          "ACE",
+          "AF",
+          "AN",
+          "AR",
+          "AS",
+          "AY",
+          "AZ",
+          "BA",
+          "BE",
+          "BG",
+          "BHO",
+          "BN",
+          "BR",
+          "BS",
+          "CA",
+          "CEB",
+          "CKB",
+          "CS",
+          "CY",
+          "DA",
+          "DE",
+          "EL",
+          "EN",
+          "EN-GB",
+          "EN-US",
+          "EO",
+          "ES",
+          "ES-419",
+          "ET",
+          "EU",
+          "FA",
+          "FI",
+          "FR",
+          "GA",
+          "GL",
+          "GN",
+          "GOM",
+          "GU",
+          "HA",
+          "HE",
+          "HI",
+          "HR",
+          "HT",
+          "HU",
+          "HY",
+          "ID",
+          "IG",
+          "IS",
+          "IT",
+          "JA",
+          "JV",
+          "KA",
+          "KK",
+          "KMR",
+          "KO",
+          "KY",
+          "LA",
+          "LB",
+          "LMO",
+          "LN",
+          "LT",
+          "LV",
+          "MAI",
+          "MG",
+          "MI",
+          "MK",
+          "ML",
+          "MN",
+          "MR",
+          "MS",
+          "MT",
+          "MY",
+          "NB",
+          "NE",
+          "NL",
+          "OC",
+          "OM",
+          "PA",
+          "PAG",
+          "PAM",
+          "PL",
+          "PRS",
+          "PS",
+          "PT",
+          "PT-BR",
+          "PT-PT",
+          "QU",
+          "RO",
+          "RU",
+          "SA",
+          "SCN",
+          "SK",
+          "SL",
+          "SQ",
+          "SR",
+          "ST",
+          "SU",
+          "SV",
+          "SW",
+          "TA",
+          "TE",
+          "TG",
+          "TH",
+          "TK",
+          "TL",
+          "TN",
+          "TR",
+          "TS",
+          "TT",
+          "UK",
+          "UR",
+          "UZ",
+          "VI",
+          "WO",
+          "XH",
+          "YI",
+          "YUE",
+          "ZH",
+          "ZH-HANS",
+          "ZH-HANT",
+          "ZU"
+        ],
+        "example": "DE"
+      },
+      "TargetLanguageWrite": {
+        "type": "string",
+        "description": "The language for the text improvement. Options currently available:\n * `de` - German\n * `en` - English (unspecified variant, defaults to `en-US`)\n * `en-GB` - English (British)\n * `en-US` - English (American)\n * `es` - Spanish\n * `fr` - French\n * `it` - Italian\n * `pt` - Portuguese (unspecified variant, defaults to `pt-PT`)\n * `pt-BR` - Portuguese (Brazilian)\n * `pt-PT` - Portuguese (all Portuguese variants excluding Brazilian Portuguese)",
+        "enum": [
+          "de",
+          "en",
+          "en-GB",
+          "en-US",
+          "fr",
+          "it",
+          "pt",
+          "pt-BR",
+          "pt-PT"
+        ],
+        "example": "de"
+      },
+      "VoiceFormality": {
+        "description": "Sets whether the translated text should lean towards formal or informal language.\nPossible options are:\n  * `default` - use the default formality for the target language\n  * `formal`/`more` - for a more formal language\n  * `informal`/`less` - for a more informal language",
+        "type": "string",
+        "enum": [
+          "default",
+          "formal",
+          "more",
+          "informal",
+          "less"
+        ],
+        "default": "default",
+        "example": "formal"
+      },
+      "VoiceMediaContentType": {
+        "type": "string",
+        "description": "The audio format for streaming. Specifies container, codec, and encoding parameters.\nSupported formats include PCM (recommended), OPUS (recommended for low bandwidth), FLAC, MP3, and AAC.\nPCM formats require explicit sample rate. Mono audio only.",
+        "enum": [
+          "audio/auto",
+          "audio/flac",
+          "audio/mpeg",
+          "audio/ogg",
+          "audio/webm",
+          "audio/x-matroska",
+          "audio/ogg; codecs=flac",
+          "audio/ogg; codecs=opus",
+          "audio/pcm; encoding=s16le; rate=8000",
+          "audio/pcm; encoding=s16le; rate=16000",
+          "audio/pcm; encoding=s16le; rate=44100",
+          "audio/pcm; encoding=s16le; rate=48000",
+          "audio/webm; codecs=opus",
+          "audio/x-matroska; codecs=aac",
+          "audio/x-matroska; codecs=flac",
+          "audio/x-matroska; codecs=mp3",
+          "audio/x-matroska; codecs=opus"
+        ],
+        "example": "audio/ogg; codecs=opus"
+      },
+      "VoiceSourceLanguage": {
+        "type": "string",
+        "description": "Source language of the audio stream. Must be one of the supported Voice API source languages.\nLanguage identifier must comply with IETF BCP 47 language tags.",
+        "enum": [
+          "zh",
+          "nl",
+          "en",
+          "fr",
+          "de",
+          "id",
+          "it",
+          "ja",
+          "ko",
+          "pl",
+          "pt",
+          "ro",
+          "ru",
+          "es",
+          "sv",
+          "tr",
+          "uk"
+        ],
+        "example": "en"
+      },
+      "VoiceSourceLanguageMode": {
+        "type": "string",
+        "description": "Controls how the source_language value is used.\n- `auto`: Treats source language as a hint; server can override\n- `fixed`: Treats source language as mandatory; server must use this language",
+        "enum": [
+          "auto",
+          "fixed"
+        ],
+        "default": "auto",
+        "example": "auto"
+      },
+      "VoiceStreamingResponse": {
+        "type": "object",
+        "required": [
+          "streaming_url",
+          "token"
+        ],
+        "properties": {
+          "streaming_url": {
+            "type": "string",
+            "description": "The WebSocket URL to use for establishing the streaming connection. This URL is ephemeral and valid for one-time use only.",
+            "example": "wss://api.deepl.com/v3/voice/realtime/connect"
+          },
+          "token": {
+            "type": "string",
+            "description": "A unique ephemeral token for authentication with the streaming endpoint. Pass this as a query parameter when connecting to the WebSocket URL.",
+            "example": "VGhpcyBpcyBhIGZha2UgdG9rZW4K"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Internal use only. A unique identifier for the requested stream.",
+            "example": "4f911080-cfe2-41d4-8269-0e6ec15a0354"
+          }
+        }
+      },
+      "VoiceTargetLanguages": {
+        "type": "array",
+        "description": "List of target languages for translation. The stream will emit translations for each language.\nMaximum 5 target languages per stream. Language identifiers must comply with IETF BCP 47.",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 5,
+        "example": [
+          "de",
+          "fr",
+          "es"
+        ]
+      },
+      "WritingStyle": {
+        "type": "string",
+        "description": "Specify a style to rephrase your text in a way that fits your audience and goals.\nThe `prefer_` prefix allows falling back to the default style if the language does not yet support styles.",
+        "enum": [
+          "academic",
+          "business",
+          "casual",
+          "default",
+          "simple",
+          "prefer_academic",
+          "prefer_business",
+          "prefer_casual",
+          "prefer_simple"
+        ]
+      },
+      "WritingTone": {
+        "type": "string",
+        "description": "Specify the desired tone for your text.\nThe `prefer_` prefix allows falling back to the default tone if the language does not yet support tones.",
+        "enum": [
+          "confident",
+          "default",
+          "diplomatic",
+          "enthusiastic",
+          "friendly",
+          "prefer_confident",
+          "prefer_diplomatic",
+          "prefer_enthusiastic",
+          "prefer_friendly"
+        ]
+      },
+      "AdminUsageReport": {
+        "type": "object",
+        "description": "The response for admin usage statistics.",
+        "properties": {
+          "usage_report": {
+            "$ref": "#/components/schemas/AdminUsageReportData"
+          }
+        }
+      },
+      "AdminUsageReportData": {
+        "type": "object",
+        "description": "Contains the detailed usage statistics for the specified date range.",
+        "properties": {
+          "total_usage": {
+            "$ref": "#/components/schemas/UsageBreakdown"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start date of the usage report period.",
+            "example": "2025-09-29T00:00:00"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End date of the usage report period.",
+            "example": "2025-10-01T00:00:00"
+          },
+          "group_by": {
+            "type": "string",
+            "description": "The grouping method used, if any.",
+            "enum": [
+              "key",
+              "key_and_day"
+            ],
+            "example": "key_and_day"
+          },
+          "key_usages": {
+            "type": "array",
+            "description": "Usage statistics grouped by key. Present when group_by='key'.",
+            "items": {
+              "$ref": "#/components/schemas/KeyUsageItem"
+            }
+          },
+          "key_and_day_usages": {
+            "type": "array",
+            "description": "Usage statistics grouped by key and day. Present when group_by='key_and_day'.",
+            "items": {
+              "$ref": "#/components/schemas/KeyAndDayUsageItem"
+            }
+          }
+        }
+      },
+      "UsageBreakdown": {
+        "type": "object",
+        "description": "Breakdown of character usage by category.",
+        "properties": {
+          "total_characters": {
+            "type": "integer",
+            "description": "Total number of characters used.",
+            "example": 9619
+          },
+          "text_translation_characters": {
+            "type": "integer",
+            "description": "Number of characters used for text translation.",
+            "example": 4892
+          },
+          "document_translation_characters": {
+            "type": "integer",
+            "description": "Number of characters used for document translation.",
+            "example": 0
+          },
+          "text_improvement_characters": {
+            "type": "integer",
+            "description": "Number of characters used for text improvement.",
+            "example": 4727
+          },
+          "speech_to_text_milliseconds": {
+            "type": "integer",
+            "description": "Duration of speech-to-text usage in milliseconds.",
+            "example": 1800000
+          }
+        }
+      },
+      "KeyUsageItem": {
+        "type": "object",
+        "description": "Usage statistics for a specific API key (without date grouping).",
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "description": "Masked API key identifier.",
+            "example": "db96****cb2c"
+          },
+          "api_key_label": {
+            "type": "string",
+            "description": "Label associated with the API key.",
+            "example": "DeepL API Key Prod"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageBreakdown"
+          }
+        }
+      },
+      "KeyAndDayUsageItem": {
+        "type": "object",
+        "description": "Usage statistics for a specific API key and specific date.",
+        "properties": {
+          "api_key": {
+            "type": "string",
+            "description": "Masked API key identifier.",
+            "example": "db96****cb2c"
+          },
+          "api_key_label": {
+            "type": "string",
+            "description": "Label associated with the API key.",
+            "example": "DeepL API Key Prod"
+          },
+          "usage_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The usage date when group_by is \"key_and_day\".",
+            "example": "2025-09-29T00:00:00Z"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageBreakdown"
+          }
         }
       },
       "ConfiguredRules": {
@@ -4732,70 +6164,6 @@
           }
         }
       },
-      "Context": {
-        "description": "Additional context that can influence a translation but is not translated itself.\n\nCharacters included in the `context` parameter will not be counted toward billing.",
-        "type": "string",
-        "example": "This is context."
-      },
-      "CreateGlossaryParameters": {
-        "type": "object",
-        "required": [
-          "name",
-          "source_lang",
-          "target_lang",
-          "entries",
-          "entries_format"
-        ],
-        "properties": {
-          "name": {
-            "description": "Name to be associated with the glossary.",
-            "type": "string",
-            "example": "My Glossary"
-          },
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "entries": {
-            "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
-            "type": "string",
-            "example": "Hello\tGuten Tag"
-          },
-          "entries_format": {
-            "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://developers.deepl.com/api-reference/glossaries#formats) for details about each format.",
-            "type": "string",
-            "enum": [
-              "tsv",
-              "csv"
-            ],
-            "example": "tsv",
-            "default": "tsv"
-          }
-        }
-      },
-      "CreateMultilingualGlossaryParameters": {
-        "type": "object",
-        "required": [
-          "name",
-          "dictionaries"
-        ],
-        "properties": {
-          "name": {
-            "description": "Name to be associated with the glossary.",
-            "type": "string",
-            "example": "My Glossary"
-          },
-          "dictionaries": {
-            "description": "Dictionaries to populate the glossary with.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GlossaryDictionary"
-            }
-          }
-        }
-      },
       "CustomInstruction": {
         "description": "All enabled custom instructions for the style rule list",
         "type": "object",
@@ -4890,1366 +6258,6 @@
       "StyleRuleName": {
         "description": "Name associated with the style rule.",
         "type": "string"
-      },
-      "DocumentTranslationError": null
-    },
-    "responses": {
-      "BadRequest": {
-        "description": "Bad request. Please check error message and your parameters.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "BadRequestGlossaries": {
-        "description": "Bad request. Please check error message and your parameters.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        },
-        "content": {
-          "application/json": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "description": "Generic description of the error.",
-                  "type": "string"
-                },
-                "detail": {
-                  "description": "More specific description of the error.",
-                  "type": "string"
-                }
-              }
-            },
-            "example": {
-              "message": "Invalid glossary entries provided",
-              "detail": "Key with the index 1 (starting at position 13) duplicates key with the index 0 (starting at position 0)"
-            }
-          }
-        }
-      },
-      "Unauthorized": {
-        "description": "Authorization failed. Please supply a valid `DeepL-Auth-Key` via the `Authorization` header.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "Forbidden": {
-        "description": "Authorization failed. Please supply a valid `DeepL-Auth-Key` via the `Authorization` header.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "ForbiddenGlossaries": {
-        "description": "Forbidden. The access to the requested resource is denied, because of insufficient access rights.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "NotFound": {
-        "description": "The requested resource could not be found.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "NotFound404DocTransDownload": {
-        "description": "Trying to download a document using a non-existing document ID or the wrong document key will result in a 404 error. As stated above, documents can only be downloaded once before they are deleted from the server and their document ID is invalidated.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        },
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/DocumentTranslationError"
-            },
-            "examples": {
-              "NotFound": {
-                "summary": "Not Found",
-                "value": {
-                  "message": "Document not found"
-                }
-              }
-            }
-          }
-        }
-      },
-      "PayloadTooLarge": {
-        "description": "The request size exceeds the limit.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "URITooLong": {
-        "description": "The request URL is too long. You can avoid this error by using a POST request instead of a GET request, and sending the parameters in the HTTP body.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "UnsupportedMediaTypeGlossaries": {
-        "description": "The requested entries format specified in the `Accept` header is not supported.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "TooManyRequests": {
-        "description": "Too many requests. Please wait and resend your request.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "QuotaExceeded": {
-        "description": "Quota exceeded. The character limit has been reached.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "QuotaExceededGlossaries": {
-        "description": "Quota exceeded. The glossary creation limit has been reached.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "InternalServerError": {
-        "description": "Internal error.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "ServiceUnavailable": {
-        "description": "Resource currently unavailable. Try again later.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        }
-      },
-      "ServiceUnavailable503DocTransDownload": {
-        "description": "A 503 result will be returned if the user tries to download a translated document that is currently being processed and is not yet ready for download.\nPlease make sure to check that the document status is 'done' before trying to send a download request.",
-        "headers": {
-          "X-Trace-ID": {
-            "$ref": "#/components/headers/X-Trace-ID"
-          }
-        },
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/DocumentTranslationError"
-            },
-            "examples": {
-              "AlreadyDownloaded": {
-                "summary": "Already Downloaded",
-                "value": {
-                  "message": "Document already downloaded"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "securitySchemes": {
-      "auth_header": {
-        "type": "apiKey",
-        "description": "Authentication with `Authorization` header and `DeepL-Auth-Key` authentication scheme",
-        "name": "Authorization",
-        "in": "header"
-      }
-    },
-    "schemas": {
-      "ApiKeyId": {
-        "description": "API key ID. Consists of two valid GUIDs separated by a colon.",
-        "type": "string",
-        "example": "ca7d5694-96eb-4263-a9a4-7f7e4211529e:20c2abcf-4c3c-4cd6-8ae8-8bd2a7d4da38"
-      },
-      "ApiKeyLabel": {
-        "description": "API key label. The default value is `DeepL API Key`.",
-        "type": "string",
-        "example": "developer key prod"
-      },
-      "ApiKeyUsageCharacters": {
-        "description": "Restricts the number of total characters (across text translation, document translation, and text improvement) that can be consumed by an API key in a one-month usage period.\nSetting the limit to `0` means the API key will not be able to consume characters.\nSetting the limit to `null` disables the limit, effectively allowing unlimited usage.\n",
-        "type": "number",
-        "example": 5000
-      },
-      "ApiKeyUsageSpeechToTextMilliseconds": {
-        "description": "Restricts the number of milliseconds of speech-to-text that can be consumed by an API key in a one-month usage period.\nSetting the limit to `0` means the API key will not be able to consume speech-to-text milliseconds.\nSetting the limit to `null` disables the limit, effectively allowing unlimited usage.\n",
-        "type": "number",
-        "example": 3600000
-      },
-      "ApiKey": {
-        "description": "The API key.",
-        "type": "object",
-        "properties": {
-          "key_id": {
-            "$ref": "#/components/schemas/ApiKeyId"
-          },
-          "label": {
-            "$ref": "#/components/schemas/ApiKeyLabel"
-          },
-          "creation_time": {
-            "description": "Timestamp when the key was created (ISO 8601 format)",
-            "type": "string",
-            "example": "2025-07-08T08:15:29.362Z"
-          },
-          "deactivated_time": {
-            "description": "Timestamp when the key was deactivated (ISO 8601 format). The default value is `null`.",
-            "type": "string",
-            "example": "2025-07-09T08:15:29.362Z"
-          },
-          "is_deactivated": {
-            "description": "Flag indicating whether the API key is deactivated. The default value is `false`.",
-            "type": "boolean",
-            "example": true
-          },
-          "usage_limits": {
-            "description": "Usage limits for the API key.",
-            "type": "object",
-            "properties": {
-              "characters": {
-                "$ref": "#/components/schemas/ApiKeyUsageCharacters"
-              },
-              "speech_to_text_milliseconds": {
-                "$ref": "#/components/schemas/ApiKeyUsageSpeechToTextMilliseconds"
-              }
-            }
-          }
-        }
-      },
-      "Context": {
-        "description": "The `context` parameter makes it possible to include additional context that can influence a translation but is not translated itself. \nThis additional context can potentially improve translation quality when translating short, low-context source texts such \nas product names on an e-commerce website, article headlines on a news website, or UI elements.\n\n\nFor example...\n  - When translating a product name, you might pass the product description as context. \n  - When translating a news article headline, you might pass the first few sentences or a summary of the article as context.\n\n\nFor best results, we recommend sending a few complete sentences of context in the same language as the source text. \nThere is no size limit for the `context` parameter itself, but the request body size limit of 128 KiB still applies to \nall text translation requests. \n\n\nIf you send a request with multiple `text` parameters, the `context` parameter will be applied to each one. \n\n\nCharacters included in the `context` parameter will not be counted toward billing (i.e. there is no additional \ncost for using the `context` parameter, and only characters sent in the text parameter(s) will be counted toward \nbilling for text translation even when the `context` parameter is included in a request).",
-        "type": "string"
-      },
-      "CreateMultilingualGlossaryParameters": {
-        "type": "object",
-        "required": [
-          "name",
-          "dictionaries"
-        ],
-        "properties": {
-          "name": {
-            "description": "Name to be associated with the glossary.",
-            "type": "string",
-            "example": "My Glossary"
-          },
-          "dictionaries": {
-            "description": "Dictionaries to populate the glossary with.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GlossaryDictionary"
-            }
-          }
-        }
-      },
-      "CreateGlossaryParameters": {
-        "type": "object",
-        "required": [
-          "name",
-          "source_lang",
-          "target_lang",
-          "entries",
-          "entries_format"
-        ],
-        "properties": {
-          "name": {
-            "description": "Name to be associated with the glossary.",
-            "type": "string",
-            "example": "My Glossary"
-          },
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "entries": {
-            "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
-            "type": "string",
-            "example": "Hello\tGuten Tag"
-          },
-          "entries_format": {
-            "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://www.deepl.com/docs-api/glossaries/formats) for details about each format.",
-            "type": "string",
-            "enum": [
-              "tsv",
-              "csv"
-            ],
-            "example": "tsv",
-            "default": "tsv"
-          }
-        }
-      },
-      "DocumentTranslationError": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "detailed error message"
-          }
-        }
-      },
-      "DocumentKey": {
-        "type": "object",
-        "required": [
-          "document_key"
-        ],
-        "properties": {
-          "document_key": {
-            "description": "The document encryption key that was sent to the client when the document was uploaded to the API.",
-            "type": "string",
-            "example": "0CB0054F1C132C1625B392EADDA41CB754A742822F6877173029A6C487E7F60A"
-          }
-        }
-      },
-      "Formality": {
-        "description": "Sets whether the translated text should lean towards formal or informal language.\nThis feature currently only works for target languages\n`DE` (German),\n`FR` (French),\n`IT` (Italian),\n`ES` (Spanish),\n`ES-419` (Latin American Spanish),\n`NL` (Dutch),\n`PL` (Polish),\n`PT-BR` and `PT-PT` (Portuguese),\n`JA` (Japanese),\nand `RU` (Russian).\nLearn more about the plain/polite feature for Japanese [here](https://support.deepl.com/hc/en-us/articles/6306700061852-About-the-plain-polite-feature-in-Japanese).\nSetting this parameter with a target language that does not support formality will fail,\nunless one of the `prefer_...` options are used.\nPossible options are:\n  * `default` (default)\n  * `more` - for a more formal language\n  * `less` - for a more informal language\n  * `prefer_more` - for a more formal language if available, otherwise fallback to default formality\n  * `prefer_less` - for a more informal language if available, otherwise fallback to default formality",
-        "type": "string",
-        "enum": [
-          "default",
-          "more",
-          "less",
-          "prefer_more",
-          "prefer_less"
-        ],
-        "default": "default"
-      },
-      "GlossaryDictionary": {
-        "type": "object",
-        "description": "A dictionary contained in a multilingual glossary. Each dictionary contains the mapping of source terms to target language terms.",
-        "properties": {
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "entries": {
-            "$ref": "#/components/schemas/GlossaryEntries"
-          },
-          "entries_format": {
-            "$ref": "#/components/schemas/GlossaryEntriesFormat"
-          }
-        }
-      },
-      "GlossaryEntries": {
-        "type": "string",
-        "description": "The entries of the glossary. The entries have to be specified in the format provided by the `entries_format` parameter.",
-        "example": "Hello\tGuten Tag"
-      },
-      "GlossaryEntriesFormat": {
-        "description": "The format in which the glossary entries are provided. Formats currently available:\n- `tsv` (default) - tab-separated values\n- `csv` - comma-separated values\n\nSee [Supported Glossary Formats](https://www.deepl.com/docs-api/glossaries/formats) for details about each format.",
-        "type": "string",
-        "enum": [
-          "tsv",
-          "csv"
-        ],
-        "example": "tsv",
-        "default": "tsv"
-      },
-      "GlossaryEntryCount": {
-        "description": "The number of entries in the glossary.",
-        "type": "integer"
-      },
-      "GlossaryId": {
-        "type": "string",
-        "description": "A unique ID assigned to a glossary.",
-        "example": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7"
-      },
-      "GlossaryName": {
-        "description": "Name associated with the glossary.",
-        "type": "string"
-      },
-      "GlossarySourceLanguage": {
-        "type": "string",
-        "description": "The language in which the source texts in the glossary are specified.",
-        "enum": [
-          "ar",
-          "bg",
-          "cs",
-          "da",
-          "de",
-          "el",
-          "en",
-          "es",
-          "et",
-          "fi",
-          "fr",
-          "he",
-          "hu",
-          "id",
-          "it",
-          "ja",
-          "ko",
-          "lt",
-          "lv",
-          "nb",
-          "nl",
-          "pl",
-          "pt",
-          "ro",
-          "ru",
-          "sk",
-          "sl",
-          "sv",
-          "th",
-          "tr",
-          "uk",
-          "vi",
-          "zh"
-        ],
-        "example": "en"
-      },
-      "GlossaryTargetLanguage": {
-        "type": "string",
-        "description": "The language in which the target texts in the glossary are specified.",
-        "enum": [
-          "ar",
-          "bg",
-          "cs",
-          "da",
-          "de",
-          "el",
-          "en",
-          "es",
-          "et",
-          "fi",
-          "fr",
-          "he",
-          "hu",
-          "id",
-          "it",
-          "ja",
-          "ko",
-          "lt",
-          "lv",
-          "nb",
-          "nl",
-          "pl",
-          "pt",
-          "ro",
-          "ru",
-          "sk",
-          "sl",
-          "sv",
-          "th",
-          "tr",
-          "uk",
-          "vi",
-          "zh"
-        ],
-        "example": "de"
-      },
-      "ModelType": {
-        "type": "string",
-        "description": "Specifies which DeepL model should be used for translation.\n\nPossible values are:\n* `latency_optimized` (default) - uses lower latency “classic” translation models, which support all language pairs;\n  default value\n* `quality_optimized` - uses higher latency, improved quality “next-gen” translation models, which support only a\n  subset of language pairs; if a language pair that is not supported by next-gen models is included in the\n  request, it will fail. Consider using prefer_quality_optimized instead.\n* `prefer_quality_optimized` - prioritizes use of higher latency, improved quality “next-gen” translation models,\n  which support only a subset of DeepL languages; if a request includes a language pair not supported by\n  next-gen models, the request will fall back to latency_optimized classic models.",
-        "enum": [
-          "quality_optimized",
-          "prefer_quality_optimized",
-          "latency_optimized"
-        ]
-      },
-      "MonolingualGlossary": {
-        "type": "object",
-        "properties": {
-          "glossary_id": {
-            "$ref": "#/components/schemas/GlossaryId"
-          },
-          "name": {
-            "$ref": "#/components/schemas/GlossaryName"
-          },
-          "ready": {
-            "description": "Indicates if the newly created glossary can already be used in `translate` requests.\nIf the created glossary is not yet ready, you have to wait and check the `ready` status\nof the glossary before using it in a `translate` request.",
-            "type": "boolean"
-          },
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "creation_time": {
-            "description": "The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`).",
-            "type": "string",
-            "format": "date-time"
-          },
-          "entry_count": {
-            "$ref": "#/components/schemas/GlossaryEntryCount"
-          }
-        },
-        "example": {
-          "glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7",
-          "ready": true,
-          "name": "My Glossary",
-          "source_lang": "en",
-          "target_lang": "de",
-          "creation_time": "2021-08-03T14:16:18.329Z",
-          "entry_count": 1
-        }
-      },
-      "MultilingualGlossary": {
-        "type": "object",
-        "properties": {
-          "glossary_id": {
-            "$ref": "#/components/schemas/GlossaryId"
-          },
-          "name": {
-            "$ref": "#/components/schemas/GlossaryName"
-          },
-          "dictionaries": {
-            "description": "List of dictionaries contained in this glossary.\nEach dictionary contains a source and target language, as well as pairs of source and target entries.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GlossaryDictionary"
-            }
-          },
-          "creation_time": {
-            "description": "The creation time of the glossary in the ISO 8601-1:2019 format (e.g.: `2021-08-03T14:16:18.329Z`).",
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "example": {
-          "glossary_id": "def3a26b-3e84-45b3-84ae-0c0aaf3525f7",
-          "name": "My Glossary",
-          "dictionaries": [
-            {
-              "source_lang": "en",
-              "target_lang": "de",
-              "entry_count": 1
-            }
-          ],
-          "creation_time": "2021-08-03T14:16:18.329Z"
-        }
-      },
-      "MultilingualGlossaryEntries": {
-        "type": "object",
-        "properties": {
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "entries": {
-            "$ref": "#/components/schemas/GlossaryEntries"
-          },
-          "entries_format": {
-            "$ref": "#/components/schemas/GlossaryEntriesFormat"
-          }
-        }
-      },
-      "MultilingualGlossaryEntriesResponse": {
-        "type": "object",
-        "properties": {
-          "dictionaries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MultilingualGlossaryEntriesInformation"
-            }
-          }
-        }
-      },
-      "MultilingualGlossaryEntriesInformation": {
-        "type": "object",
-        "properties": {
-          "source_lang": {
-            "$ref": "#/components/schemas/GlossarySourceLanguage"
-          },
-          "target_lang": {
-            "$ref": "#/components/schemas/GlossaryTargetLanguage"
-          },
-          "entry_count": {
-            "$ref": "#/components/schemas/GlossaryEntryCount"
-          }
-        }
-      },
-      "OutlineDetectionOption": {
-        "description": "The automatic detection of the XML structure won't yield best results in all XML files. You can disable this automatic mechanism altogether by setting the `outline_detection` parameter to `false` and selecting the tags that should be considered structure tags. This will split sentences using the `splitting_tags` parameter.\n\n\nIn the example below, we achieve the same results as the automatic engine by disabling automatic detection with `outline_detection=0` and setting the parameters manually to `tag_handling=xml`, `split_sentences=nonewlines`,  and `splitting_tags=par,title`.\n * Example request:\n   ```\n   <document>\n     <meta>\n       <title>A document's title</title>\n     </meta>\n     <content>\n       <par>This is the first sentence. Followed by a second one.</par>\n       <par>This is the third sentence.</par>\n     </content>\n   </document>\n   ```\n * Example response:\n   ```\n   <document>\n     <meta>\n       <title>Der Titel eines Dokuments</title>\n     </meta>\n     <content>\n       <par>Das ist der erste Satz. Gefolgt von einem zweiten.</par>\n       <par>Dies ist der dritte Satz.</par>\n     </content>\n   </document>\n   ```\nWhile this approach is slightly more complicated, it allows for greater control over the structure of the translation output.\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
-        "type": "boolean",
-        "default": true
-      },
-      "OutlineDetectionOptionStr": {
-        "description": "The automatic detection of the XML structure won't yield best results in all XML files. You can disable this automatic mechanism altogether by setting the `outline_detection` parameter to `0` and selecting the tags that should be considered structure tags. This will split sentences using the `splitting_tags` parameter.\n\n\nIn the example below, we achieve the same results as the automatic engine by disabling automatic detection with `outline_detection=0` and setting the parameters manually to `tag_handling=xml`, `split_sentences=nonewlines`,  and `splitting_tags=par,title`.\n * Example request:\n   ```\n   <document>\n     <meta>\n       <title>A document's title</title>\n     </meta>\n     <content>\n       <par>This is the first sentence. Followed by a second one.</par>\n       <par>This is the third sentence.</par>\n     </content>\n   </document>\n   ```\n * Example response:\n   ```\n   <document>\n     <meta>\n       <title>Der Titel eines Dokuments</title>\n     </meta>\n     <content>\n       <par>Das ist der erste Satz. Gefolgt von einem zweiten.</par>\n       <par>Dies ist der dritte Satz.</par>\n     </content>\n   </document>\n   ```\nWhile this approach is slightly more complicated, it allows for greater control over the structure of the translation output.",
-        "type": "string",
-        "enum": [
-          "0"
-        ]
-      },
-      "PatchMultilingualGlossaryParameters": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/GlossaryId"
-          },
-          "dictionaries": {
-            "description": "Dictionaries to edit the glossary with. Currently only supports 0 or 1 dictionaries in the array.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GlossaryDictionary"
-            }
-          }
-        }
-      },
-      "PreserveFormattingOption": {
-        "description": "Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects.\n\nThe formatting aspects affected by this setting include:\n * Punctuation at the beginning and end of the sentence\n * Upper/lower case at the beginning of the sentence\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
-        "type": "boolean",
-        "default": false
-      },
-      "PreserveFormattingOptionStr": {
-        "description": "Sets whether the translation engine should respect the original formatting, even if it would usually correct some aspects. Possible values are:\n * `0` (default)\n * `1`\n\nThe formatting aspects affected by this setting include:\n * Punctuation at the beginning and end of the sentence\n * Upper/lower case at the beginning of the sentence",
-        "type": "string",
-        "enum": [
-          "0",
-          "1"
-        ],
-        "default": "0"
-      },
-      "PutMultilingualGlossaryParameters": {
-        "$ref": "#/components/schemas/MultilingualGlossaryEntries"
-      },
-      "ShowBilledCharacters": {
-        "description": "When true, the response will include the billed_characters parameter, giving the \nnumber of characters from the request that will be counted by DeepL for billing purposes.\n\nNote: for requests sent as URL-encoded forms, boolean values should be specified as \"1\" or \"0\".",
-        "type": "boolean"
-      },
-      "SplitSentencesOption": {
-        "description": "Sets whether the translation engine should first split the input into sentences. For text translations where \n`tag_handling` is not set to `html`, the default value is `1`, meaning the engine splits on punctuation and on newlines.\n\nFor text translations where `tag_handling=html`, the default value is `nonewlines`, meaning the engine splits on punctuation only, ignoring newlines.  \n\nThe use of `nonewlines` as the default value for text translations where `tag_handling=html` is new behavior that was implemented in November 2022, \nwhen HTML handling was moved out of beta. \n\nPossible values are: \n\n * `0` - no splitting at all, whole input is treated as one sentence\n * `1` (default when `tag_handling` is not set to `html`) - splits on punctuation and on newlines\n * `nonewlines` (default when `tag_handling=html`) - splits on punctuation only, ignoring newlines\n\nFor applications that send one sentence per text parameter, we recommend setting `split_sentences` to `0`, in order to prevent the engine from splitting the sentence unintentionally.\n\n\nPlease note that newlines will split sentences when `split_sentences=1`. We recommend cleaning files so they don't contain breaking sentences or setting the parameter `split_sentences` to `nonewlines`.",
-        "type": "string",
-        "enum": [
-          "0",
-          "1",
-          "nonewlines"
-        ],
-        "default": "1"
-      },
-      "SourceLanguage": {
-        "type": "string",
-        "description": "Language of the text to be translated. If this parameter is omitted, the API will attempt to detect the language of the text and translate it.\n\n**Note:** Some languages only work with `model_type` set to `quality_optimized`. See [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) for more details.",
-        "enum": [
-          "ACE",
-          "AF",
-          "AN",
-          "AR",
-          "AS",
-          "AY",
-          "AZ",
-          "BA",
-          "BE",
-          "BG",
-          "BHO",
-          "BN",
-          "BR",
-          "BS",
-          "CA",
-          "CEB",
-          "CKB",
-          "CS",
-          "CY",
-          "DA",
-          "DE",
-          "EL",
-          "EN",
-          "EO",
-          "ES",
-          "ET",
-          "EU",
-          "FA",
-          "FI",
-          "FR",
-          "GA",
-          "GL",
-          "GN",
-          "GOM",
-          "GU",
-          "HA",
-          "HE",
-          "HI",
-          "HR",
-          "HT",
-          "HU",
-          "HY",
-          "ID",
-          "IG",
-          "IS",
-          "IT",
-          "JA",
-          "JV",
-          "KA",
-          "KK",
-          "KMR",
-          "KO",
-          "KY",
-          "LA",
-          "LB",
-          "LMO",
-          "LN",
-          "LT",
-          "LV",
-          "MAI",
-          "MG",
-          "MI",
-          "MK",
-          "ML",
-          "MN",
-          "MR",
-          "MS",
-          "MT",
-          "MY",
-          "NB",
-          "NE",
-          "NL",
-          "OC",
-          "OM",
-          "PA",
-          "PAG",
-          "PAM",
-          "PL",
-          "PRS",
-          "PS",
-          "PT",
-          "QU",
-          "RO",
-          "RU",
-          "SA",
-          "SCN",
-          "SK",
-          "SL",
-          "SQ",
-          "SR",
-          "ST",
-          "SU",
-          "SV",
-          "SW",
-          "TA",
-          "TE",
-          "TG",
-          "TH",
-          "TK",
-          "TL",
-          "TN",
-          "TR",
-          "TS",
-          "TT",
-          "UK",
-          "UR",
-          "UZ",
-          "VI",
-          "WO",
-          "XH",
-          "YI",
-          "YUE",
-          "ZH",
-          "ZU"
-        ],
-        "example": "EN"
-      },
-      "TagHandlingOption": {
-        "description": "Sets which kind of tags should be handled. Options currently available:\n * `xml`: Enable XML tag handling; see [XML Handling](https://www.deepl.com/docs-api/xml).\n * `html`: Enable HTML tag handling; see [HTML Handling](https://www.deepl.com/docs-api/html).",
-        "type": "string",
-        "enum": [
-          "xml",
-          "html"
-        ]
-      },
-      "TagHandlingVersionOption": {
-        "description": "Sets which version of the tag handling algorithm should be used. Options currently available:\n * `v2`: Improved algorithm released in October 2025 (default as of December 2025).\n * `v1`: Traditional algorithm (default until December 2025).",
-        "type": "string",
-        "enum": [
-          "v1",
-          "v2"
-        ]
-      },
-      "UsageResponse": {
-        "type": "object",
-        "properties": {
-          "character_count": {
-            "description": "Characters translated so far in the current billing period.",
-            "type": "integer",
-            "format": "int64",
-            "example": 180118
-          },
-          "character_limit": {
-            "description": "Current maximum number of characters that can be translated per billing period. If cost control is set, the cost control limit will be returned in this field.",
-            "type": "integer",
-            "format": "int64",
-            "example": 1250000
-          },
-          "products": {
-            "type": "array",
-            "description": "Only present for API Pro users. Per-product usage details.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "product_type": {
-                  "type": "string",
-                  "description": "The type of product (e.g., 'write', 'translate').",
-                  "example": "write"
-                },
-                "billing_unit": {
-                  "type": "string",
-                  "enum": [
-                    "characters",
-                    "milliseconds"
-                  ],
-                  "description": "The billing unit for this product type.",
-                  "example": "characters"
-                },
-                "api_key_unit_count": {
-                  "type": "integer",
-                  "description": "Units used for this product by this API key in the current period.",
-                  "example": 0
-                },
-                "account_unit_count": {
-                  "type": "integer",
-                  "description": "Total units used for this product by the account in the current period.",
-                  "example": 5643
-                },
-                "api_key_character_count": {
-                  "type": "integer",
-                  "description": "Characters used for this product by this API key in the current period.",
-                  "example": 0
-                },
-                "character_count": {
-                  "type": "integer",
-                  "description": "Total characters used for this product in the current period.",
-                  "example": 5643
-                }
-              }
-            }
-          },
-          "api_key_character_count": {
-            "type": "integer",
-            "description": "Only present for API Pro users. Total characters used by this API key in the current period.",
-            "example": 636
-          },
-          "api_key_character_limit": {
-            "type": "integer",
-            "description": "Only present for API Pro users. Character limit for this API key in the current period.",
-            "example": 1000000000000
-          },
-          "speech_to_text_milliseconds_count": {
-            "type": "integer",
-            "description": "Only present for API Pro users. Milliseconds of speech-to-text used in the current period.",
-            "example": 1800000
-          },
-          "speech_to_text_milliseconds_limit": {
-            "type": "integer",
-            "description": "Only present for API Pro users. Milliseconds of speech-to-text limit in the current period.",
-            "example": 36000000
-          },
-          "start_time": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Only present for API Pro users. Start time of the current billing period (ISO 8601).",
-            "example": "2025-05-13T09:18:42Z"
-          },
-          "end_time": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Only present for API Pro users. End time of the current billing period (ISO 8601).",
-            "example": "2025-06-13T09:18:42Z"
-          }
-        }
-      },
-      "NonSplittingTagCommaSeparatedList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagCommaSeparatedList"
-          }
-        ],
-        "description": "Comma-separated list of XML tags which never split sentences.\n\n\nFor some XML files, finding tags with textual content and splitting sentences using those tags won't yield the best results. The following example shows the engine splitting sentences on `par` tags and proceeding to translate the parts separately, resulting in an incorrect translation:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, es sei eine gute Idee gewesen.</par><par> Durchführung einer internen Untersuchung.</par>\n```\n\n\nAs this can lead to bad translations, this type of structure should either be avoided, or the `non_splitting_tags` parameter should be set. The following example shows the same call, with the parameter set to `par`:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, dass sie</par><par> eine interne Untersuchung durchgeführt</par><par> habe</par><par>.</par>\n```\n\n\nThis time, the sentence is translated as a whole. The XML tags are now considered markup and copied into the translated sentence. As the translation of the words \"had been\" has moved to another position in the German sentence, the two par tags are duplicated (which is expected here)."
-      },
-      "NonSplittingTagList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagList"
-          }
-        ],
-        "description": "List of XML tags which never split sentences.\n\n\nFor some XML files, finding tags with textual content and splitting sentences using those tags won't yield the best results. The following example shows the engine splitting sentences on `par` tags and proceeding to translate the parts separately, resulting in an incorrect translation:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, es sei eine gute Idee gewesen.</par><par> Durchführung einer internen Untersuchung.</par>\n```\n\n\nAs this can lead to bad translations, this type of structure should either be avoided, or the `non_splitting_tags` parameter should be set. The following example shows the same call, with the parameter set to `par`:\n * Example request:\n```\n<par>The firm said it had been </par><par> conducting an internal investigation.</par>\n```\n * Example response:\n```\n<par>Die Firma sagte, dass sie</par><par> eine interne Untersuchung durchgeführt</par><par> habe</par><par>.</par>\n```\n\n\nThis time, the sentence is translated as a whole. The XML tags are now considered markup and copied into the translated sentence. As the translation of the words \"had been\" has moved to another position in the German sentence, the two par tags are duplicated (which is expected here)."
-      },
-      "SplittingTagCommaSeparatedList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagCommaSeparatedList"
-          }
-        ],
-        "description": "Comma-separated list of XML tags which always cause splits.\n\n\nSee the example in the `outline_detection` parameter's description."
-      },
-      "SplittingTagList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagList"
-          }
-        ],
-        "description": "List of XML tags which always cause splits.\n\n\nSee the example in the `outline_detection` parameter's description."
-      },
-      "IgnoreTagCommaSeparatedList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagCommaSeparatedList"
-          }
-        ],
-        "description": "Comma-separated list of XML tags that indicate text not to be translated.\n\n\nUse this parameter to ensure that elements in the original text are not altered in the translation (e.g., trademarks, product names) and insert tags into your original text. In the following example, the `ignore_tags` parameter is set to `keep`:\n * Example request:\n   ```\n   Please open the page <keep>Settings</keep> to configure your system.\n   ```\n * Example response:\n   ```\n   Bitte öffnen Sie die Seite <keep>Settings</keep> um Ihr System zu konfigurieren.\n   ```"
-      },
-      "IgnoreTagList": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/TagList"
-          }
-        ],
-        "description": "List of XML tags that indicate text not to be translated.\n\n\nUse this parameter to ensure that elements in the original text are not altered in the translation (e.g., trademarks, product names) and insert tags into your original text. In the following example, the `ignore_tags` parameter is set to `keep`:\n * Example request:\n   ```\n   Please open the page <keep>Settings</keep> to configure your system.\n   ```\n * Example response:\n   ```\n   Bitte öffnen Sie die Seite <keep>Settings</keep> um Ihr System zu konfigurieren.\n   ```"
-      },
-      "TagCommaSeparatedList": {
-        "description": "Comma-separated list of XML tags.",
-        "type": "string",
-        "example": "a,p,span"
-      },
-      "TagList": {
-        "description": "List of XML tags.",
-        "type": "array",
-        "items": {
-          "type": "string"
-        },
-        "example": [
-          "a",
-          "p",
-          "span"
-        ]
-      },
-      "TargetLanguage": {
-        "type": "string",
-        "description": "The language into which the text should be translated.\n\n**Note:** Some languages only work with `model_type` set to `quality_optimized`. See [supported languages](https://developers.deepl.com/docs/getting-started/supported-languages) for more details.",
-        "enum": [
-          "ACE",
-          "AF",
-          "AN",
-          "AR",
-          "AS",
-          "AY",
-          "AZ",
-          "BA",
-          "BE",
-          "BG",
-          "BHO",
-          "BN",
-          "BR",
-          "BS",
-          "CA",
-          "CEB",
-          "CKB",
-          "CS",
-          "CY",
-          "DA",
-          "DE",
-          "EL",
-          "EN",
-          "EN-GB",
-          "EN-US",
-          "EO",
-          "ES",
-          "ES-419",
-          "ET",
-          "EU",
-          "FA",
-          "FI",
-          "FR",
-          "GA",
-          "GL",
-          "GN",
-          "GOM",
-          "GU",
-          "HA",
-          "HE",
-          "HI",
-          "HR",
-          "HT",
-          "HU",
-          "HY",
-          "ID",
-          "IG",
-          "IS",
-          "IT",
-          "JA",
-          "JV",
-          "KA",
-          "KK",
-          "KMR",
-          "KO",
-          "KY",
-          "LA",
-          "LB",
-          "LMO",
-          "LN",
-          "LT",
-          "LV",
-          "MAI",
-          "MG",
-          "MI",
-          "MK",
-          "ML",
-          "MN",
-          "MR",
-          "MS",
-          "MT",
-          "MY",
-          "NB",
-          "NE",
-          "NL",
-          "OC",
-          "OM",
-          "PA",
-          "PAG",
-          "PAM",
-          "PL",
-          "PRS",
-          "PS",
-          "PT",
-          "PT-BR",
-          "PT-PT",
-          "QU",
-          "RO",
-          "RU",
-          "SA",
-          "SCN",
-          "SK",
-          "SL",
-          "SQ",
-          "SR",
-          "ST",
-          "SU",
-          "SV",
-          "SW",
-          "TA",
-          "TE",
-          "TG",
-          "TH",
-          "TK",
-          "TL",
-          "TN",
-          "TR",
-          "TS",
-          "TT",
-          "UK",
-          "UR",
-          "UZ",
-          "VI",
-          "WO",
-          "XH",
-          "YI",
-          "YUE",
-          "ZH",
-          "ZH-HANS",
-          "ZH-HANT",
-          "ZU"
-        ],
-        "example": "DE"
-      },
-      "TargetLanguageWrite": {
-        "type": "string",
-        "description": "The language for the text improvement. Options currently available:\n * `de` - German\n * `en` - English (unspecified variant, defaults to `en-US`)\n * `en-GB` - English (British)\n * `en-US` - English (American)\n * `es` - Spanish\n * `fr` - French\n * `it` - Italian\n * `pt` - Portuguese (unspecified variant, defaults to `pt-PT`)\n * `pt-BR` - Portuguese (Brazilian)\n * `pt-PT` - Portuguese (all Portuguese variants excluding Brazilian Portuguese)",
-        "enum": [
-          "de",
-          "en",
-          "en-GB",
-          "en-US",
-          "fr",
-          "it",
-          "pt",
-          "pt-BR",
-          "pt-PT"
-        ],
-        "example": "de"
-      },
-      "VoiceFormality": {
-        "description": "Sets whether the translated text should lean towards formal or informal language.\nPossible options are:\n  * `default` - use the default formality for the target language\n  * `formal`/`more` - for a more formal language\n  * `informal`/`less` - for a more informal language",
-        "type": "string",
-        "enum": [
-          "default",
-          "formal",
-          "more",
-          "informal",
-          "less"
-        ],
-        "default": "default",
-        "example": "formal"
-      },
-      "VoiceMediaContentType": {
-        "type": "string",
-        "description": "The audio format for streaming. Specifies container, codec, and encoding parameters.\nSupported formats include PCM (recommended), OPUS (recommended for low bandwidth), FLAC, MP3, and AAC.\nPCM formats require explicit sample rate. Mono audio only.",
-        "enum": [
-          "audio/auto",
-          "audio/flac",
-          "audio/mpeg",
-          "audio/ogg",
-          "audio/webm",
-          "audio/x-matroska",
-          "audio/ogg; codecs=flac",
-          "audio/ogg; codecs=opus",
-          "audio/pcm; encoding=s16le; rate=8000",
-          "audio/pcm; encoding=s16le; rate=16000",
-          "audio/pcm; encoding=s16le; rate=44100",
-          "audio/pcm; encoding=s16le; rate=48000",
-          "audio/webm; codecs=opus",
-          "audio/x-matroska; codecs=aac",
-          "audio/x-matroska; codecs=flac",
-          "audio/x-matroska; codecs=mp3",
-          "audio/x-matroska; codecs=opus"
-        ],
-        "example": "audio/ogg; codecs=opus"
-      },
-      "VoiceSourceLanguage": {
-        "type": "string",
-        "description": "Source language of the audio stream. Must be one of the supported Voice API source languages.\nLanguage identifier must comply with IETF BCP 47 language tags.",
-        "enum": [
-          "zh",
-          "nl",
-          "en",
-          "fr",
-          "de",
-          "id",
-          "it",
-          "ja",
-          "ko",
-          "pl",
-          "pt",
-          "ro",
-          "ru",
-          "es",
-          "sv",
-          "tr",
-          "uk"
-        ],
-        "example": "en"
-      },
-      "VoiceSourceLanguageMode": {
-        "type": "string",
-        "description": "Controls how the source_language value is used.\n- `auto`: Treats source language as a hint; server can override\n- `fixed`: Treats source language as mandatory; server must use this language",
-        "enum": [
-          "auto",
-          "fixed"
-        ],
-        "default": "auto",
-        "example": "auto"
-      },
-      "VoiceStreamingResponse": {
-        "type": "object",
-        "required": [
-          "streaming_url",
-          "token"
-        ],
-        "properties": {
-          "streaming_url": {
-            "type": "string",
-            "description": "The WebSocket URL to use for establishing the streaming connection. This URL is ephemeral and valid for one-time use only.",
-            "example": "wss://api.deepl.com/v3/voice/realtime/connect"
-          },
-          "token": {
-            "type": "string",
-            "description": "A unique ephemeral token for authentication with the streaming endpoint. Pass this as a query parameter when connecting to the WebSocket URL.",
-            "example": "VGhpcyBpcyBhIGZha2UgdG9rZW4K"
-          },
-          "session_id": {
-            "type": "string",
-            "description": "Internal use only. A unique identifier for the requested stream.",
-            "example": "4f911080-cfe2-41d4-8269-0e6ec15a0354"
-          }
-        }
-      },
-      "VoiceTargetLanguages": {
-        "type": "array",
-        "description": "List of target languages for translation. The stream will emit translations for each language.\nMaximum 5 target languages per stream. Language identifiers must comply with IETF BCP 47.",
-        "items": {
-          "type": "string"
-        },
-        "maxItems": 5,
-        "example": [
-          "de",
-          "fr",
-          "es"
-        ]
-      },
-      "WritingStyle": {
-        "type": "string",
-        "description": "Specify a style to rephrase your text in a way that fits your audience and goals.\nThe `prefer_` prefix allows falling back to the default style if the language does not yet support styles.",
-        "enum": [
-          "academic",
-          "business",
-          "casual",
-          "default",
-          "simple",
-          "prefer_academic",
-          "prefer_business",
-          "prefer_casual",
-          "prefer_simple"
-        ]
-      },
-      "WritingTone": {
-        "type": "string",
-        "description": "Specify the desired tone for your text.\nThe `prefer_` prefix allows falling back to the default tone if the language does not yet support tones.",
-        "enum": [
-          "confident",
-          "default",
-          "diplomatic",
-          "enthusiastic",
-          "friendly",
-          "prefer_confident",
-          "prefer_diplomatic",
-          "prefer_enthusiastic",
-          "prefer_friendly"
-        ]
-      },
-      "AdminUsageReport": {
-        "type": "object",
-        "description": "The response for admin usage statistics.",
-        "properties": {
-          "usage_report": {
-            "$ref": "#/components/schemas/AdminUsageReportData"
-          }
-        }
-      },
-      "AdminUsageReportData": {
-        "type": "object",
-        "description": "Contains the detailed usage statistics for the specified date range.",
-        "properties": {
-          "total_usage": {
-            "$ref": "#/components/schemas/UsageBreakdown"
-          },
-          "start_date": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Start date of the usage report period.",
-            "example": "2025-09-29T00:00:00"
-          },
-          "end_date": {
-            "type": "string",
-            "format": "date-time",
-            "description": "End date of the usage report period.",
-            "example": "2025-10-01T00:00:00"
-          },
-          "group_by": {
-            "type": "string",
-            "description": "The grouping method used, if any.",
-            "enum": [
-              "key",
-              "key_and_day"
-            ],
-            "example": "key_and_day"
-          },
-          "key_usages": {
-            "type": "array",
-            "description": "Usage statistics grouped by key. Present when group_by='key'.",
-            "items": {
-              "$ref": "#/components/schemas/KeyUsageItem"
-            }
-          },
-          "key_and_day_usages": {
-            "type": "array",
-            "description": "Usage statistics grouped by key and day. Present when group_by='key_and_day'.",
-            "items": {
-              "$ref": "#/components/schemas/KeyAndDayUsageItem"
-            }
-          }
-        }
-      },
-      "UsageBreakdown": {
-        "type": "object",
-        "description": "Breakdown of character usage by category.",
-        "properties": {
-          "total_characters": {
-            "type": "integer",
-            "description": "Total number of characters used.",
-            "example": 9619
-          },
-          "text_translation_characters": {
-            "type": "integer",
-            "description": "Number of characters used for text translation.",
-            "example": 4892
-          },
-          "document_translation_characters": {
-            "type": "integer",
-            "description": "Number of characters used for document translation.",
-            "example": 0
-          },
-          "text_improvement_characters": {
-            "type": "integer",
-            "description": "Number of characters used for text improvement.",
-            "example": 4727
-          },
-          "speech_to_text_milliseconds": {
-            "type": "integer",
-            "description": "Duration of speech-to-text usage in milliseconds.",
-            "example": 1800000
-          }
-        }
-      },
-      "KeyUsageItem": {
-        "type": "object",
-        "description": "Usage statistics for a specific API key (without date grouping).",
-        "properties": {
-          "api_key": {
-            "type": "string",
-            "description": "Masked API key identifier.",
-            "example": "db96****cb2c"
-          },
-          "api_key_label": {
-            "type": "string",
-            "description": "Label associated with the API key.",
-            "example": "DeepL API Key Prod"
-          },
-          "usage": {
-            "$ref": "#/components/schemas/UsageBreakdown"
-          }
-        }
-      },
-      "KeyAndDayUsageItem": {
-        "type": "object",
-        "description": "Usage statistics for a specific API key and specific date.",
-        "properties": {
-          "api_key": {
-            "type": "string",
-            "description": "Masked API key identifier.",
-            "example": "db96****cb2c"
-          },
-          "api_key_label": {
-            "type": "string",
-            "description": "Label associated with the API key.",
-            "example": "DeepL API Key Prod"
-          },
-          "usage_date": {
-            "type": "string",
-            "format": "date-time",
-            "description": "The usage date when group_by is \"key_and_day\".",
-            "example": "2025-09-29T00:00:00Z"
-          },
-          "usage": {
-            "$ref": "#/components/schemas/UsageBreakdown"
-          }
-        }
       }
     }
   }
