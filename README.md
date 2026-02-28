@@ -1,5 +1,8 @@
 # DeepLAPI
 
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fatacan%2FDeepLAPI%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/atacan/DeepLAPI)
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fatacan%2FDeepLAPI%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/atacan/DeepLAPI)
+
 A Swift package providing a type-safe client for the [DeepL API](https://developers.deepl.com/docs), generated from the official OpenAPI specification using [swift-openapi-generator](https://github.com/apple/swift-openapi-generator).
 
 ## Requirements
